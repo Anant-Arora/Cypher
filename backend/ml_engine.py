@@ -6,7 +6,17 @@ import chromadb
 from google import genai
 from google.genai import types
 from sentence_transformers import SentenceTransformer
+from langdetect import detect, DetectorFactory
+DetectorFactory.seed = 0
 
+def detect_document_language(text: str) -> str:
+    if not text or len(text.strip()) < 10:
+        return "en"
+    try:
+        # Detects ISO language code (e.g., 'ta' for Tamil, 'hi' for Hindi, 'en' for English)
+        return detect(text[:5000])
+    except Exception:
+        return "en"
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = "gemini-2.5-flash"
 

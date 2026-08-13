@@ -40,11 +40,11 @@
   --color-entity-org: var(--entity-org);
   --color-entity-location: var(--entity-location);
   --color-entity-date: var(--entity-date);
-  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-serif: "Cinzel", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
-  --font-devanagari: "Noto Sans Devanagari", "Inter", sans-serif;
-  --font-tamil: "Noto Sans Tamil", "Inter", sans-serif;
-  --font-arabic: "Noto Naskh Arabic", "Inter", sans-serif;
+  --font-devanagari: "Inter", sans-serif;
+  --font-tamil: "Inter", sans-serif;
+  --font-arabic: "Inter", sans-serif;
 }
 
 :root {
@@ -84,14 +84,17 @@
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { font-family: var(--font-sans); }
+  html { font-family: "Inter", sans-serif; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-sans);
+    font-family: "Inter", sans-serif;
     font-feature-settings: "cv11", "ss01";
   }
-  h1, h2, h3, h4, .font-serif { font-family: var(--font-serif); letter-spacing: -0.01em; }
+  h1, h2, h3, h4, .font-serif { 
+    font-family: "Cinzel", serif; 
+    letter-spacing: 0.04em; 
+  }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 }
 

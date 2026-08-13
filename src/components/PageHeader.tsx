@@ -1,16 +1,19 @@
-import type { ReactNode } from "react";
-
-export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode }) {
+export function PageHeader({ eyebrow, title, description }: { eyebrow?: string; title: string; description?: string }) {
   return (
-    <div className="border-b border-border bg-card/50">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          {eyebrow && <div className="text-[11px] uppercase tracking-[0.18em] text-accent font-medium">{eyebrow}</div>}
-          <h1 className="font-serif text-2xl sm:text-3xl text-primary mt-1">{title}</h1>
-          {description && <p className="text-sm text-muted-foreground mt-1 max-w-2xl">{description}</p>}
+    <div className="bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-2xl p-6 lg:p-8 shadow-xl text-white mb-8">
+      {eyebrow && (
+        <div className="text-[11px] uppercase tracking-[0.2em] text-purple-400 font-semibold mb-1">
+          {eyebrow}
         </div>
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
-      </div>
+      )}
+      <h1 className="text-2xl lg:text-3xl font-bold tracking-wide text-white">
+        {title}
+      </h1>
+      {description && (
+        <p className="text-xs lg:text-sm text-slate-300 mt-1.5 font-normal">
+          {description}
+        </p>
+      )}
     </div>
   );
 }

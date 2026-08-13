@@ -2,10 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { api, type CaseRecord, LANGUAGES } from "@/services/api";
-import { Search, FileText, ArrowRight, CircleDot } from "lucide-react";
+import { Search, ArrowRight, CircleDot } from "lucide-react";
 
 export const Route = createFileRoute("/_app/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — Drishti" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Cypher" }] }),
   component: Dashboard,
 });
 
@@ -22,31 +22,44 @@ function Dashboard() {
   }, []);
 
   return (
-    <>
-      <PageHeader eyebrow="Operations overview" title="Workbench dashboard"
-        description="Live state of the corpus, ingestion pipeline, and ongoing analyst caseload." />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="space-y-8">
+      <PageHeader 
+        eyebrow="Operations overview" 
+        title="Workbench Dashboard"
+        description="Live state of the corpus, ingestion pipeline, and ongoing analyst caseload." 
+      />
+      
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
 
-        <section className="bg-primary text-primary-foreground rounded-sm overflow-hidden">
+        {/* Quick Query Glass Panel */}
+        <section className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-2xl overflow-hidden shadow-2xl text-white">
           <div className="p-6 sm:p-8 grid lg:grid-cols-[1.4fr_1fr] gap-6 items-end">
             <div>
-              <div className="text-[11px] uppercase tracking-[0.18em] text-accent">Quick query</div>
-              <h2 className="font-serif text-2xl mt-1">Ask the corpus, in any indexed language.</h2>
+              <div className="text-[11px] uppercase tracking-[0.18em] text-cyan-400 font-semibold">Quick query</div>
+              <h2 className="text-2xl font-bold tracking-wide mt-1 text-white">Ask the corpus, in any indexed language.</h2>
               <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); window.location.href = "/query?q=" + encodeURIComponent(q); }}>
-                <div className="flex-1 flex items-center gap-2 bg-white/10 border border-white/15 rounded-sm px-3">
-                  <Search className="h-4 w-4 text-primary-foreground/60" />
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. broker A.M. — दबई channel ?" className="flex-1 bg-transparent py-2.5 text-sm placeholder:text-primary-foreground/40 focus:outline-none" />
+                <div className="flex-1 flex items-center gap-2 bg-slate-950/60 border border-white/15 rounded-xl px-4">
+                  <Search className="h-4 w-4 text-slate-400" />
+                  <input 
+                    value={q} 
+                    onChange={(e) => setQ(e.target.value)} 
+                    placeholder="e.g. broker A.M. — दबई channel ?" 
+                    className="flex-1 bg-transparent py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none" 
+                  />
                 </div>
-                <button className="bg-accent text-accent-foreground px-4 rounded-sm text-sm font-medium hover:bg-accent/90">Run</button>
+                <button className="bg-cyan-600 hover:bg-cyan-500 text-white px-6 rounded-xl text-sm font-medium shadow-lg shadow-cyan-950/30 transition-all">
+                  Run
+                </button>
               </form>
             </div>
+            
             <div className="grid grid-cols-3 gap-3 text-sm">
               {health?.services?.map((s: any) => (
-                <div key={s.name} className="bg-white/5 border border-white/10 px-3 py-2 rounded-sm">
-                  <div className="text-[10px] uppercase tracking-wider text-primary-foreground/60">{s.name}</div>
+                <div key={s.name} className="bg-slate-950/40 border border-white/10 px-3 py-2.5 rounded-xl">
+                  <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">{s.name}</div>
                   <div className="flex items-center gap-1.5 mt-1">
-                    <CircleDot className={`h-3 w-3 ${s.status === "ok" ? "text-success" : "text-accent"}`} />
-                    <span className="capitalize">{s.status}</span>
+                    <CircleDot className={`h-3 w-3 ${s.status === "ok" ? "text-emerald-400 animate-pulse" : "text-amber-400"}`} />
+                    <span className="capitalize text-slate-200 text-xs font-semibold">{s.status}</span>
                   </div>
                 </div>
               ))}
@@ -54,6 +67,7 @@ function Dashboard() {
           </div>
         </section>
 
+        {/* Stat Cards Grid */}
         <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Stat label="Documents ingested" value={stats?.documents?.toLocaleString() ?? "—"} sub={`+${stats?.newToday ?? 0} today`} />
           <Stat label="Languages present" value={stats?.languagesPresent ?? "—"} sub={`${LANGUAGES.filter(l => l.tier === "verified").length} verified · ${LANGUAGES.filter(l => l.tier === "supported").length} supported`} />
@@ -61,58 +75,80 @@ function Dashboard() {
           <Stat label="Last ingestion" value={stats?.lastIngestion ? new Date(stats.lastIngestion).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "—"} sub={stats?.lastIngestion ? new Date(stats.lastIngestion).toDateString() : ""} />
         </section>
 
+        {/* Active Cases & Pipeline Section */}
         <section className="grid lg:grid-cols-[2fr_1fr] gap-6">
-          <div className="bg-card border border-border rounded-sm">
-            <header className="flex items-center justify-between px-5 py-3 border-b border-border">
-              <h3 className="font-serif text-lg text-primary">Active cases</h3>
-              <Link to="/cases" className="text-xs text-accent hover:underline inline-flex items-center gap-1">All cases <ArrowRight className="h-3 w-3" /></Link>
+          
+          {/* Active Cases Glass Card */}
+          <div className="bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl overflow-hidden text-white">
+            <header className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-950/30">
+              <h3 className="text-lg font-semibold text-white">Active cases</h3>
+              <Link to="/cases" className="text-xs text-cyan-400 hover:underline inline-flex items-center gap-1 font-medium">
+                All cases <ArrowRight className="h-3 w-3" />
+              </Link>
             </header>
-            <ul className="divide-y divide-border">
+            <ul className="divide-y divide-white/10">
               {cases.map((c) => (
-                <li key={c.id} className="px-5 py-3 flex items-center gap-4 hover:bg-muted/40">
-                  <span className="font-mono text-[11px] text-muted-foreground w-14">{c.id}</span>
+                <li key={c.id} className="px-6 py-3.5 flex items-center gap-4 hover:bg-white/5 transition-all">
+                  <span className="font-mono text-[11px] text-slate-400 w-14">{c.id}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm text-foreground truncate">{c.title}</div>
-                    <div className="text-[11px] text-muted-foreground">{c.owner} · updated {c.updated}</div>
+                    <div className="text-sm text-slate-100 font-medium truncate">{c.title}</div>
+                    <div className="text-[11px] text-slate-400">{c.owner} · updated {c.updated}</div>
                   </div>
-                  <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-sm border ${c.status === "open" ? "border-accent/50 text-accent" : c.status === "review" ? "border-primary/40 text-primary" : "border-success/40 text-success"}`}>{c.status}</span>
+                  <span className={`text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-lg border font-medium ${
+                    c.status === "open" ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-300" : 
+                    c.status === "review" ? "border-purple-500/40 bg-purple-500/10 text-purple-300" : 
+                    "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                  }`}>
+                    {c.status}
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="bg-card border border-border rounded-sm p-5">
-            <h3 className="font-serif text-lg text-primary">Pipeline at a glance</h3>
-            <p className="text-xs text-muted-foreground mt-1">Live counts since 00:00 IST.</p>
-            <dl className="mt-4 space-y-2 text-sm">
-              {[
-                ["Queued", 7, "bg-muted"],
-                ["OCR in progress", 3, "bg-accent/30"],
-                ["Embedding", 4, "bg-primary/30"],
-                ["Indexed today", 23, "bg-success/30"],
-              ].map(([k, v, c]) => (
-                <div key={k as string} className="flex items-center gap-3">
-                  <dt className="w-32 text-muted-foreground">{k}</dt>
-                  <div className="flex-1 h-1.5 bg-muted rounded-sm overflow-hidden">
-                    <div className={`h-full ${c}`} style={{ width: `${Math.min(100, (v as number) * 4)}%` }} />
+
+          {/* Pipeline at a glance Glass Card */}
+          <div className="bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl p-6 text-white flex flex-col justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-white">Pipeline at a glance</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Live counts since 00:00 IST.</p>
+              
+              <dl className="mt-5 space-y-3 text-sm">
+                {[
+                  ["Queued", 7, "bg-slate-600"],
+                  ["OCR in progress", 3, "bg-cyan-500"],
+                  ["Embedding", 4, "bg-indigo-500"],
+                  ["Indexed today", 23, "bg-emerald-500"],
+                ].map(([k, v, c]) => (
+                  <div key={k as string} className="flex items-center gap-3">
+                    <dt className="w-28 text-slate-300 text-xs">{k}</dt>
+                    <div className="flex-1 h-2 bg-slate-950/60 rounded-full overflow-hidden border border-white/5">
+                      <div className={`h-full ${c} rounded-full`} style={{ width: `${Math.min(100, (v as number) * 4)}%` }} />
+                    </div>
+                    <dd className="font-mono text-xs w-6 text-right text-slate-300">{v}</dd>
                   </div>
-                  <dd className="font-mono text-xs w-8 text-right">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <Link to="/admin" className="mt-4 inline-flex items-center gap-1 text-xs text-accent hover:underline">Open ingestion panel <ArrowRight className="h-3 w-3" /></Link>
+                ))}
+              </dl>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-white/10">
+              <Link to="/admin" className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-300 font-medium transition-all">
+                Open ingestion panel <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
           </div>
+
         </section>
       </div>
-    </>
+    </div>
   );
 }
 
 function Stat({ label, value, sub }: { label: string; value: any; sub?: string }) {
   return (
-    <div className="bg-card border border-border rounded-sm p-4 corner-notch">
-      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="font-serif text-3xl text-primary mt-1">{value}</div>
-      {sub && <div className="text-[11px] text-muted-foreground mt-1">{sub}</div>}
+    <div className="bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-2xl p-5 shadow-xl text-white">
+      <div className="text-[11px] uppercase tracking-wider text-slate-400 font-medium">{label}</div>
+      <div className="text-3xl font-bold tracking-tight text-white mt-1.5">{value}</div>
+      {sub && <div className="text-[11px] text-slate-400 mt-1">{sub}</div>}
     </div>
   );
 }

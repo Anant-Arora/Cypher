@@ -81,7 +81,17 @@ class QueryRequest(BaseModel):
     document_id: Optional[str] = None
 
 # ---- load from Supabase at startup ----
-documents_db: List[DocumentRecord] = [DocumentRecord(**d) for d in database.get_all_documents()]
+documents_db: List[DocumentRecord] = []
+
+@app.on_event("startup")
+async def load_documents():
+    global documents_db
+    try:
+        documents_db = [DocumentRecord(**d) for d in database.get_all_documents()]
+        print(f"Loaded {len(documents_db)} documents from DB.")
+    except Exception as e:
+        print(f"Warning: Could not load documents from DB at startup: {e}")
+        documents_db = []
 entities_db = database.get_all_entities()
 edges_db = database.get_all_edges()
 ingestion_jobs = database.get_all_ingestion_jobs()
@@ -344,6 +354,7 @@ def run_query(payload: QueryRequest):
         doc_data = get_document_full_text(payload.document_id)
         if doc_data:
             doc_record = next((d for d in documents_db if d.id == payload.document_id), None)
+            doc_lang = doc_record.language if doc_record else detected_lang
             answer = ml_engine.generate_answer_from_full_text(
                 query_text, doc_data["text"], doc_data["title"],
             )
@@ -352,7 +363,7 @@ def run_query(payload: QueryRequest):
                     documentId=payload.document_id,
                     documentTitle=doc_data["title"],
                     snippet=doc_data["text"][:400],
-                    language=doc_record.language if doc_record else detected_lang,
+                    language=doc_lang,
                     confidence=1.0,
                     page=1,
                 )
@@ -360,7 +371,7 @@ def run_query(payload: QueryRequest):
             return QueryResult(
                 id="Q-" + uuid.uuid4().hex[:6],
                 query=query_text,
-                detectedLanguage=detected_lang,
+                detectedLanguage=doc_lang,
                 answer=answer,
                 sources=matches,
                 generatedAt=datetime.utcnow().isoformat() + "Z",
