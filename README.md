@@ -7,6 +7,19 @@
 [![Languages](https://img.shields.io/badge/languages-Hindi%20%7C%20English%20%7C%20Urdu%20%7C%20Tamil-blue)]()
 
 ---
+## 👥 Developers
+
+This project was developed by:
+
+**Mr. Anant Arora**
+B.Tech, Computer Science Engineering (Specialization: Data Science) — 3rd Year
+
+**Ms. Shreya Dwivedi**
+B.Tech, Computer Science Engineering (Specialization: Data Science) — 3rd Year
+
+This project was built as part of their **3rd Year Summer Internship at the SSPL (Scientific Analysis Group / Solid State Physics Laboratory), DRDO**, under the guidance of their assigned mentor.
+
+---
 
 > ## ⚠️ Important: This is a Prototype/Demonstration Build
 >
@@ -199,22 +212,25 @@ The system **never sends data over a network** — every model, from embeddings 
 
 ## 📸 Dashboard Screenshots
 
-> *Add screenshots of the Gradio analyst interface below.*
+### **Project Screenshots**
 
-**Main Chat Interface**
-`![Chat Interface](./screenshots/chat-interface.png)`
+#### **1. Login Page**
+![Login Page](screenshots/login_page.png)
 
-**Citation Panel Expanded**
-`![Citation Panel](./screenshots/citation-panel.png)`
+#### **2. Dashboard**
+![Dashboard](screenshots/dashboard.png)
 
-**Cross-Lingual Query Example**
-`![Cross-lingual Query](./screenshots/cross-lingual-query.png)`
+#### **3. Query Console**
+![Query Console](screenshots/query.png)
 
-**Document Upload Panel**
-`![Document Upload](./screenshots/document-upload.png)`
+#### **4. Document Ingestion**
+![Ingestion](screenshots/ingestion.png)
 
-**Unanswerable Query — Correct Fallback**
-`![Fallback Example](./screenshots/fallback-response.png)`
+#### **5. Case Files**
+![Case Files](screenshots/case_files.png)
+
+#### **6. Summary & Details**
+![Summary](screenshots/summary.png)
 
 ---
 
@@ -235,8 +251,8 @@ This project's design was informed by prior research, including:
 ## 👤 Author
 
 **Developed as part of a DRDO–SSPL Internship**
-Mentor: Scientist-E, SSPL, DRDO
-
+Mentor: Mr. Pankaj Kashyap Scientist-E, SSPL, DRDO
+**Developers: Mr Anant Arora and Ms Shriya Dwivedi**
 > This repository reflects the technical design and findings of that internship, rebuilt independently as an offline-safe, non-classified prototype for demonstration purposes.
 
 ---
