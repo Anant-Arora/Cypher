@@ -14,7 +14,7 @@ This project was developed by:
 **Mr. Anant Arora**
 B.Tech, Computer Science Engineering (Specialization: Data Science) — 3rd Year
 
-**Ms. Shreya Dwivedi**
+**Ms. Shriya Dwivedi**
 B.Tech, Computer Science Engineering (Specialization: Data Science) — 3rd Year
 
 This project was built as part of their **3rd Year Summer Internship at the SSPL (Scientific Analysis Group / Solid State Physics Laboratory), DRDO**, under the guidance of their assigned mentor.
