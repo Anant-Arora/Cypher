@@ -1,8 +1,11 @@
 from fastapi import FastAPI, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import pytesseract
+import shutil
+import time
+STARTED = time.monotonic()
 import os
 import re
 import uuid
@@ -17,9 +20,11 @@ load_dotenv()
 
 import db as database
 import ml_engine
+import retrieval
+from fastapi.concurrency import run_in_threadpool
 
 nlp = spacy.load("en_core_web_sm")
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+pytesseract.pytesseract.tesseract_cmd = os.getenv("TESSERACT_CMD", "tesseract")
 
 app = FastAPI()
 
@@ -51,7 +56,10 @@ class QuerySources(BaseModel):
     documentTitle: str
     snippet: str
     language: str
-    confidence: float = 0.75
+    keywordRank: Optional[int] = None
+    semanticRank: Optional[int] = None
+    chunkId: str
+    confidence: float
     page: int = 1
 
 class QueryResult(BaseModel):
@@ -77,7 +85,7 @@ class CaseRecord(BaseModel):
     findings: List[str] = []
 
 class QueryRequest(BaseModel):
-    query: str
+    query: str = Field(min_length=1, max_length=1500)
     document_id: Optional[str] = None
 
 # ---- load from Supabase at startup ----
@@ -215,15 +223,14 @@ def get_system_health():
     index_size_gb = round(total_bytes / (1024 ** 3), 4)
     return {
         "offline": False,
-        "externalCalls": 1,
-        "uptimeHours": 999,
+        "externalCalls": None,
+        "uptimeHours": round((time.monotonic()-STARTED)/3600, 2),
         "indexSizeGB": index_size_gb,
         "lastIngestion": documents_db[-1].ingested if documents_db else None,
         "services": [
-            {"name": "Index", "status": "ok"},
-            {"name": "OCR", "status": "ok"},
-            {"name": "Embedding", "status": "ok"},
-            {"name": "Translator", "status": "ok"},
+            {"name": "Index", "status": "ok" if ml_engine._collection.count() else "empty"},
+            {"name": "OCR", "status": "ok" if shutil.which(pytesseract.pytesseract.tesseract_cmd) else "missing"},
+            {"name": "Embedding", "status": "ok" if ml_engine._embedder is not None else "missing"},
         ],
     }
 
@@ -233,7 +240,7 @@ def get_corpus_stats():
         "documents": len(documents_db),
         "languagesPresent": len(set(d.language for d in documents_db)) if documents_db else 0,
         "lastIngestion": documents_db[-1].ingested if documents_db else None,
-        "newToday": len(ingestion_jobs),
+        "newToday": sum(d.ingested.startswith(datetime.utcnow().date().isoformat()) for d in documents_db),
     }
 
 @app.get("/api/documents", response_model=List[DocumentRecord])
@@ -269,7 +276,7 @@ async def ingest_document(file: UploadFile = File(...)):
     except Exception:
         lang = "unknown"
 
-    return process_document(job_id, file.filename, text, lang)
+    return await run_in_threadpool(process_document, job_id, file.filename, text, lang)
 
 @app.get("/api/ingestion-jobs")
 def get_ingestion_jobs():
@@ -350,49 +357,11 @@ def run_query(payload: QueryRequest):
     except Exception:
         detected_lang = "en"
 
-    if payload.document_id:
-        doc_data = get_document_full_text(payload.document_id)
-        if doc_data:
-            doc_record = next((d for d in documents_db if d.id == payload.document_id), None)
-            doc_lang = doc_record.language if doc_record else detected_lang
-            answer = ml_engine.generate_answer_from_full_text(
-                query_text, doc_data["text"], doc_data["title"],
-            )
-            matches = [
-                QuerySources(
-                    documentId=payload.document_id,
-                    documentTitle=doc_data["title"],
-                    snippet=doc_data["text"][:400],
-                    language=doc_lang,
-                    confidence=1.0,
-                    page=1,
-                )
-            ]
-            return QueryResult(
-                id="Q-" + uuid.uuid4().hex[:6],
-                query=query_text,
-                detectedLanguage=doc_lang,
-                answer=answer,
-                sources=matches,
-                generatedAt=datetime.utcnow().isoformat() + "Z",
-            )
-
-    raw_matches = ml_engine.semantic_search(query_text, top_k=2, document_id=payload.document_id)
-    matches = [
-        QuerySources(
-            documentId=m["documentId"], documentTitle=m["documentTitle"],
-            snippet=m["snippet"], language=m["language"],
-            confidence=m["confidence"], page=m.get("page", 1),
-        )
-        for m in raw_matches
-    ]
-    answer = ml_engine.generate_rag_answer(query_text, raw_matches)
-
+    raw = retrieval.search(ml_engine._collection, ml_engine._embedder,
+                           query_text, payload.document_id)
     return QueryResult(
-        id="Q-" + uuid.uuid4().hex[:6],
-        query=query_text,
-        detectedLanguage=detected_lang,
-        answer=answer,
-        sources=matches,
+        id="Q-" + uuid.uuid4().hex[:6], query=query_text,
+        detectedLanguage=detected_lang, answer=retrieval.extract(query_text, raw),
+        sources=[QuerySources(**m) for m in raw],
         generatedAt=datetime.utcnow().isoformat() + "Z",
     )

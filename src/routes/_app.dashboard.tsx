@@ -25,7 +25,7 @@ function Dashboard() {
     <div className="space-y-8">
       <PageHeader 
         eyebrow="Operations overview" 
-        title="Workbench Dashboard"
+        title="Research overview"
         description="Live state of the corpus, ingestion pipeline, and ongoing analyst caseload." 
       />
       
@@ -35,20 +35,20 @@ function Dashboard() {
         <section className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-2xl overflow-hidden shadow-2xl text-white">
           <div className="p-6 sm:p-8 grid lg:grid-cols-[1.4fr_1fr] gap-6 items-end">
             <div>
-              <div className="text-[11px] uppercase tracking-[0.18em] text-cyan-400 font-semibold">Quick query</div>
+              <div className="text-[11px] uppercase tracking-[0.18em] text-teal-400 font-semibold">Quick query</div>
               <h2 className="text-2xl font-bold tracking-wide mt-1 text-white">Ask the corpus, in any indexed language.</h2>
-              <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); window.location.href = "/query?q=" + encodeURIComponent(q); }}>
+              <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); sessionStorage.setItem("cypher-draft",q); window.location.href = "/query"; }}>
                 <div className="flex-1 flex items-center gap-2 bg-slate-950/60 border border-white/15 rounded-xl px-4">
                   <Search className="h-4 w-4 text-slate-400" />
                   <input 
                     value={q} 
                     onChange={(e) => setQ(e.target.value)} 
-                    placeholder="e.g. broker A.M. — दबई channel ?" 
+                    placeholder="Search a topic, title or phrase" 
                     className="flex-1 bg-transparent py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none" 
                   />
                 </div>
-                <button className="bg-cyan-600 hover:bg-cyan-500 text-white px-6 rounded-xl text-sm font-medium shadow-lg shadow-cyan-950/30 transition-all">
-                  Run
+                <button className="bg-teal-600 hover:bg-teal-500 text-white px-6 rounded-xl text-sm font-medium shadow-lg shadow-teal-950/30 transition-all">
+                  Open
                 </button>
               </form>
             </div>
@@ -71,7 +71,7 @@ function Dashboard() {
         <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Stat label="Documents ingested" value={stats?.documents?.toLocaleString() ?? "—"} sub={`+${stats?.newToday ?? 0} today`} />
           <Stat label="Languages present" value={stats?.languagesPresent ?? "—"} sub={`${LANGUAGES.filter(l => l.tier === "verified").length} verified · ${LANGUAGES.filter(l => l.tier === "supported").length} supported`} />
-          <Stat label="Index size" value={`${health?.indexSizeGB ?? "—"} GB`} sub={`Uptime ${health?.uptimeHours ?? 0} h`} />
+          <Stat label="Upload storage" value={`${health?.indexSizeGB ?? "—"} GB`} sub={`Uptime ${health?.uptimeHours ?? 0} h`} />
           <Stat label="Last ingestion" value={stats?.lastIngestion ? new Date(stats.lastIngestion).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "—"} sub={stats?.lastIngestion ? new Date(stats.lastIngestion).toDateString() : ""} />
         </section>
 
@@ -82,7 +82,7 @@ function Dashboard() {
           <div className="bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl overflow-hidden text-white">
             <header className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-950/30">
               <h3 className="text-lg font-semibold text-white">Active cases</h3>
-              <Link to="/cases" className="text-xs text-cyan-400 hover:underline inline-flex items-center gap-1 font-medium">
+              <Link to="/cases" className="text-xs text-teal-400 hover:underline inline-flex items-center gap-1 font-medium">
                 All cases <ArrowRight className="h-3 w-3" />
               </Link>
             </header>
@@ -95,8 +95,8 @@ function Dashboard() {
                     <div className="text-[11px] text-slate-400">{c.owner} · updated {c.updated}</div>
                   </div>
                   <span className={`text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-lg border font-medium ${
-                    c.status === "open" ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-300" : 
-                    c.status === "review" ? "border-purple-500/40 bg-purple-500/10 text-purple-300" : 
+                    c.status === "open" ? "border-teal-500/40 bg-teal-500/10 text-teal-300" : 
+                    c.status === "review" ? "border-teal-500/40 bg-teal-500/10 text-teal-300" : 
                     "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                   }`}>
                     {c.status}
@@ -115,7 +115,7 @@ function Dashboard() {
               <dl className="mt-5 space-y-3 text-sm">
                 {[
                   ["Queued", 7, "bg-slate-600"],
-                  ["OCR in progress", 3, "bg-cyan-500"],
+                  ["OCR in progress", 3, "bg-teal-500"],
                   ["Embedding", 4, "bg-indigo-500"],
                   ["Indexed today", 23, "bg-emerald-500"],
                 ].map(([k, v, c]) => (
@@ -131,7 +131,7 @@ function Dashboard() {
             </div>
 
             <div className="mt-6 pt-4 border-t border-white/10">
-              <Link to="/admin" className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-300 font-medium transition-all">
+              <Link to="/admin" className="inline-flex items-center gap-1.5 text-xs text-teal-400 hover:text-teal-300 font-medium transition-all">
                 Open ingestion panel <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
@@ -147,7 +147,7 @@ function Stat({ label, value, sub }: { label: string; value: any; sub?: string }
   return (
     <div className="bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-2xl p-5 shadow-xl text-white">
       <div className="text-[11px] uppercase tracking-wider text-slate-400 font-medium">{label}</div>
-      <div className="text-3xl font-bold tracking-tight text-white mt-1.5">{value}</div>
+      <div className="text-4xl font-serif tracking-tight text-white mt-1.5">{value}</div>
       {sub && <div className="text-[11px] text-slate-400 mt-1">{sub}</div>}
     </div>
   );

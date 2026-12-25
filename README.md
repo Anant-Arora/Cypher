@@ -1,12 +1,37 @@
-# 🛰️ Multilingual OSINT Document Intelligence System
+# Cypher · Evidence studio
 
-### A Secure, Offline RAG Pipeline for Defence Intelligence Analysis
+Search multilingual documents with LaBSE, Chroma and BM25. Compare the keyword and semantic ranks of each passage in a two-pane reader.
 
-[![Status](https://img.shields.io/badge/status-prototype-orange)]()
-[![Offline](https://img.shields.io/badge/deployment-fully%20offline-brightgreen)]()
-[![Languages](https://img.shields.io/badge/languages-Hindi%20%7C%20English%20%7C%20Urdu%20%7C%20Tamil-blue)]()
+**Public demo** · Use public or synthetic documents only. The welcome screen provides navigation only. The API has no production access controls. The query route builds local excerpts, but ingestion can use Gemini for summaries and the application uses an external database. Model downloads may require network access.
 
----
+## How a query runs
+
+```mermaid
+flowchart LR
+ A[Question and scope] --> B[Unicode BM25]
+ A --> C[LaBSE + Chroma]
+ B --> D[Reciprocal rank fusion]
+ C --> D
+ D --> E[Overlap and document diversity]
+ E --> F[Extracted passages and source reader]
+```
+
+- [Retrieval](backend/retrieval.py) reads scoped chunks in pages of 512. BM25 uses k1 1.5 and b 0.75. The dense branch retains Chroma distances up to 0.65. This cutoff needs corpus-specific evaluation.
+- Each branch contributes up to 30 candidates. Fused scores sum 1/(60 + rank). Selection penalizes token overlap and repeated documents. The API's legacy confidence field is a normalized rank score, never a probability.
+- [FastAPI](backend/main.py) returns up to five passages and extracts sentences from the leading three. Single-document searches use the same ranking. Read the original passage before drawing conclusions. The lexical scan scales linearly with the scoped corpus.
+- [Evidence studio](src/routes/_app.query.tsx) supports document filters, keyboard submission and ranked source inspection. Dashboard drafts are consumed on opening the console. Results remain in component memory.
+
+### Checks
+
+Run `cd backend && python -m unittest test_retrieval` to exercise multilingual token matching, scope filtering, rank fusion and empty queries with a mock vector store. The full demo requires the existing database and model configuration. Use `TESSERACT_CMD` if the OCR binary is outside PATH.
+
+## Internship background and original evaluation
+
+The following archived description covers the internship design, prior screenshots and historical metrics. Those figures do not evaluate the current public retrieval implementation.
+
+<details>
+<summary>Original project notes, contributors and references</summary>
+
 ## 👥 Developers
 
 This project was developed by:
@@ -260,3 +285,6 @@ Mentor: Mr. Pankaj Kashyap Scientist-E, SSPL, DRDO
 ## 📄 License
 
 This project is shared for educational and portfolio purposes only. No classified, restricted, or DRDO-proprietary material is included in this repository.
+
+
+</details>

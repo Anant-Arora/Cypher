@@ -54,6 +54,9 @@ export interface DocumentRecord {
 }
 
 export interface CitationSource {
+  keywordRank?: number | null;
+  semanticRank?: number | null;
+  chunkId?: string;
   documentId: string;
   documentTitle: string;
   snippet: string;
@@ -264,6 +267,7 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+    if (!res.ok) throw new Error("Query failed");
     return res.json();
   },
   async uploadDocument(file: File): Promise<IngestionJob> {

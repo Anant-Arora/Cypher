@@ -5,7 +5,7 @@ import { LANGUAGES } from "@/services/api";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: Database },
-  { to: "/query", label: "Query console", icon: Search },
+  { to: "/query", label: "Evidence studio", icon: Search },
   { to: "/documents", label: "Documents", icon: Briefcase },
   { to: "/entities", label: "Entities", icon: Network },
   { to: "/cases", label: "Cases", icon: ShieldCheck },
@@ -23,7 +23,7 @@ export function AppShell() {
   return (
     <div 
       className="min-h-screen text-slate-100 flex flex-col lg:flex-row relative overflow-x-hidden font-sans bg-cover bg-center bg-fixed"
-      style={{ backgroundImage: "url('/dashboard_bg.png')" }}
+      style={{ backgroundImage: "radial-gradient(ellipse at top right,#16403e,transparent 55%),linear-gradient(130deg,#0b1524,#111f30)" }}
     >
       
       {/* Left Sidebar (Desktop) */}
@@ -38,7 +38,7 @@ export function AppShell() {
             />
             <div>
               <div className="font-bold tracking-wider text-lg text-white">CYPHER</div>
-              <div className="text-[10px] uppercase tracking-[0.18em] text-purple-400 font-medium">Analyst Workbench</div>
+              <div className="text-[10px] uppercase tracking-[0.18em] text-teal-400 font-medium">Analyst Workbench</div>
             </div>
           </div>
 
@@ -52,7 +52,7 @@ export function AppShell() {
                   to={to}
                   className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                     active 
-                      ? "bg-purple-600/20 text-purple-300 border border-purple-500/30 shadow-md shadow-purple-950/30" 
+                      ? "bg-teal-600/20 text-teal-300 border border-teal-500/30 shadow-md shadow-teal-950/30" 
                       : "text-slate-400 hover:text-white hover:bg-white/5"
                   }`}
                 >
@@ -66,10 +66,10 @@ export function AppShell() {
 
         {/* Sidebar Footer Badge */}
         <div className="p-4 border-t border-white/10">
-          <div className="p-3 rounded-2xl bg-gradient-to-br from-purple-900/30 to-slate-900/60 border border-purple-500/20 relative overflow-hidden">
-            <div className="absolute -right-4 -bottom-4 w-16 h-16 bg-purple-500/10 rounded-full blur-xl" />
-            <p className="text-xs font-semibold text-purple-300">Isolated Infrastructure</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Secure offline mode active</p>
+          <div className="p-3 rounded-2xl bg-gradient-to-br from-teal-900/30 to-slate-900/60 border border-teal-500/20 relative overflow-hidden">
+            <div className="absolute -right-4 -bottom-4 w-16 h-16 bg-teal-500/10 rounded-full blur-xl" />
+            <p className="text-xs font-semibold text-teal-300">Isolated Infrastructure</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Hybrid document search</p>
           </div>
         </div>
       </aside>
@@ -88,7 +88,7 @@ export function AppShell() {
 
           <div className="hidden lg:flex items-center gap-2 text-xs text-slate-400">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Operational Mode: Secure Node</span>
+            <span>Document workspace</span>
           </div>
 
           {/* Right Action Controls */}
@@ -97,9 +97,9 @@ export function AppShell() {
             {/* About Button */}
             <button
               onClick={() => setAboutOpen(true)}
-              className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-cyan-300 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-500/40 transition-all font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-teal-300 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-teal-500/40 transition-all font-medium"
             >
-              <Info className="h-3.5 w-3.5 text-cyan-400" /> About
+              <Info className="h-3.5 w-3.5 text-teal-400" /> About
             </button>
 
             <Link 
@@ -131,12 +131,12 @@ export function AppShell() {
               </button>
 
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+                <div className="p-3 rounded-2xl bg-teal-500/10 border border-teal-500/30 text-teal-400">
                   <Info className="h-6 w-6" />
                 </div>
                 <div>
                   <h3 className="text-xl font-bold text-white tracking-wide">About Cypher Workbench</h3>
-                  <p className="text-xs text-cyan-400 font-mono">Public Open Exploration Release</p>
+                  <p className="text-xs text-teal-400 font-mono">Public Open Exploration Release</p>
                 </div>
               </div>
 
@@ -152,11 +152,11 @@ export function AppShell() {
               <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
                 <div>
                   <div className="font-semibold text-slate-200">Anant Arora & Shriya Dwivedi</div>
-                  <div className="text-[11px] text-cyan-400">B.Tech CSE — Data Science</div>
+                  <div className="text-[11px] text-teal-400">B.Tech CSE — Data Science</div>
                 </div>
                 <button
                   onClick={() => setAboutOpen(false)}
-                  className="bg-cyan-600 hover:bg-cyan-500 text-white px-5 py-2.5 rounded-xl font-medium shadow-lg shadow-cyan-950/30 transition-all"
+                  className="bg-teal-600 hover:bg-teal-500 text-white px-5 py-2.5 rounded-xl font-medium shadow-lg shadow-teal-950/30 transition-all"
                 >
                   Close
                 </button>
@@ -174,7 +174,7 @@ export function AppShell() {
                 to={to} 
                 className="flex items-center gap-3 px-3 py-2.5 text-sm rounded-xl text-slate-300 hover:text-white hover:bg-white/5"
               >
-                <Icon className="h-4 w-4 text-purple-400" /> {label}
+                <Icon className="h-4 w-4 text-teal-400" /> {label}
               </Link>
             ))}
             <Link to="/" className="flex items-center gap-3 px-3 py-2.5 text-sm rounded-xl text-rose-400 hover:bg-rose-500/10 mt-2 border-t border-white/10">
@@ -192,10 +192,10 @@ export function AppShell() {
         <footer className="border-t border-white/10 bg-slate-950/30 backdrop-blur-md">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
             <div className="flex items-center gap-2">
-              <Globe2 className="h-3.5 w-3.5 text-purple-400" />
+              <Globe2 className="h-3.5 w-3.5 text-teal-400" />
               <span>Multilingual coverage: {LANGUAGES.length} Indian languages indexed</span>
             </div>
-            <span className="inline-flex items-center gap-2 px-3 py-1 border border-purple-500/30 bg-purple-500/10 text-purple-300 rounded-lg uppercase tracking-wider text-[11px] font-medium">
+            <span className="inline-flex items-center gap-2 px-3 py-1 border border-teal-500/30 bg-teal-500/10 text-teal-300 rounded-lg uppercase tracking-wider text-[11px] font-medium">
               Academic prototype — NTCC project
             </span>
           </div>
